@@ -1,0 +1,291 @@
+{
+	"info": {
+		"_postman_id": "scorijob-matching-swipe-tests",
+		"name": "07 - Matching & Swipe System",
+		"description": "Tests du système de matching et swipe - Pour candidat: targetId = offerId, Pour entreprise: targetId = candidateProfileId",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Candidate - Swipe Right (Like) on Offer",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Swipe recorded or match found\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.exist;",
+							"    pm.expect(jsonData.match).to.exist;",
+							"    pm.expect(typeof jsonData.match).to.eql(\"boolean\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/2/like",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "2", "like"],
+					"description": "targetId = offerId (ID de l'offre d'emploi)"
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Candidate - Swipe Left (Dislike) on Offer",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Dislike recorded\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.exist;",
+							"    pm.expect(jsonData.match).to.eql(false);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/3/dislike",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "3", "dislike"],
+					"description": "targetId = offerId (ID de l'offre d'emploi)"
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Candidate - Swipe with Invalid Action",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Invalid action error returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.eql(\"Invalid action\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/2/invalid",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "2", "invalid"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Candidate - Swipe on Non-existent Offer (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"",
+							"pm.test(\"Offer not found error returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.eql(\"Offer not found\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/99999/like",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "99999", "like"],
+					"description": "Test avec un offerId inexistant"
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Candidate - Swipe Already Exists (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400\", function () {",
+							"    pm.response.to.have.status(400);",
+							"});",
+							"",
+							"pm.test(\"Swipe already exists error returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.eql(\"Swipe already exists\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/2/like",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "2", "like"],
+					"description": "Test avec un swipe déjà existant (doit être exécuté après le premier swipe)"
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Company - Swipe Right (Like) on Candidate",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Swipe recorded or match found\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.exist;",
+							"    pm.expect(jsonData.match).to.exist;",
+							"    pm.expect(typeof jsonData.match).to.eql(\"boolean\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{companyToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/1/like",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "1", "like"],
+					"description": "targetId = candidateProfileId (ID du profil candidat)"
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Company - Swipe on Non-existent Candidate Profile (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404\", function () {",
+							"    pm.response.to.have.status(404);",
+							"});",
+							"",
+							"pm.test(\"Candidate profile not found error returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.eql(\"Candidate profile not found\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{companyToken}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/swipe/99999/like",
+					"host": ["{{baseUrl}}"],
+					"path": ["swipe", "99999", "like"],
+					"description": "Test avec un candidateProfileId inexistant"
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "candidateToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "companyToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+

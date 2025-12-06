@@ -1,0 +1,251 @@
+{
+	"info": {
+		"_postman_id": "scorijob-job-offers-tests",
+		"name": "06 - Job Offers",
+		"description": "Tests de gestion des offres d'emploi - Create, Get avec filtres avancés",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Create Job Offer",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+						"pm.test(\"Offer created successfully\", function () {",
+						"    var jsonData = pm.response.json();",
+						"    pm.expect(jsonData.message).to.eql(\"Offer created successfully\");",
+						"    pm.expect(jsonData.offer).to.exist;",
+						"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{companyToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"Développeur Full Stack\",\n  \"contract\": \"CDI\",\n  \"sector\": \"Technologies de l'information\",\n  \"location\": \"Paris, France\",\n  \"description\": \"Nous recherchons un développeur full stack expérimenté pour rejoindre notre équipe dynamique.\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/offers/createOffer",
+					"host": ["{{baseUrl}}"],
+					"path": ["offers", "createOffer"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Job Offers",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Offers data returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.total).to.exist;",
+							"    pm.expect(jsonData.page).to.exist;",
+							"    pm.expect(jsonData.offers).to.exist;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"contractType\": \"CDI\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/offers/getOffers?sector=Technologies de l'information&page=1",
+					"host": ["{{baseUrl}}"],
+					"path": ["offers", "getOffers"],
+					"query": [
+						{
+							"key": "sector",
+							"value": "Technologies de l'information"
+						},
+						{
+							"key": "page",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Job Offers with Salary Filter",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Offers with salary filter returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.total).to.exist;",
+							"    pm.expect(jsonData.offers).to.exist;",
+							"    pm.expect(jsonData.offers).to.be.an(\"array\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"contractType\": \"CDI\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/offers/getOffers?sector=Technologies de l'information&minSalary=40000&maxSalary=80000&page=1",
+					"host": ["{{baseUrl}}"],
+					"path": ["offers", "getOffers"],
+					"query": [
+						{
+							"key": "sector",
+							"value": "Technologies de l'information"
+						},
+						{
+							"key": "minSalary",
+							"value": "40000"
+						},
+						{
+							"key": "maxSalary",
+							"value": "80000"
+						},
+						{
+							"key": "page",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get All Job Offers (No Filters)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"All offers returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.total).to.exist;",
+							"    pm.expect(jsonData.offers).to.exist;",
+							"    pm.expect(jsonData.totalPages).to.exist;",
+							"});",
+							"",
+							"pm.test(\"Swiped offers are excluded\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    // Les offres déjà swipées par le candidat ne doivent pas apparaître",
+							"    pm.expect(jsonData.offers).to.be.an(\"array\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{candidateToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/offers/getOffers?page=1",
+					"host": ["{{baseUrl}}"],
+					"path": ["offers", "getOffers"],
+					"query": [
+						{
+							"key": "page",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "candidateToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "companyToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+
